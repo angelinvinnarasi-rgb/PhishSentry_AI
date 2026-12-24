@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishSentry AI | URL Security Scanner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #07111f;
+            color: #e8f0fa;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        header {
+            padding: 22px 0;
+            border-bottom: 1px solid #1d3045;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 23px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .logo-icon {
+            font-size: 30px;
+        }
+
+        .status {
+            color: #35d6c3;
+            background: #102b32;
+            border: 1px solid #1c5558;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 15px 45px;
+        }
+
+        .hero-tag {
+            color: #36d9d0;
+            font-size: 13px;
+            letter-spacing: 2px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: #36d9d0;
+        }
+
+        .hero p {
+            color: #9eafc4;
+            max-width: 700px;
+            margin: auto;
+            font-size: 16px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 25px;
+            align-items: start;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: #101e30;
+            border: 1px solid #24384f;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h2 {
+            font-size: 21px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #9eafc4;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px;
+            background: #081525;
+            border: 1px solid #344c65;
+            border-radius: 8px;
+            outline: none;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 17px;
+        }
+
+        .url-input:focus {
+            border-color: #36d9d0;
+            box-shadow: 0 0 0 3px rgba(54, 217, 208, 0.1);
+        }
+
+        .scan-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #087f8c, #13b9ae);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .scan-button:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .scan-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .model-note {
+            margin-top: 17px;
+            font-size: 12px;
+            color: #91a5bb;
+            text-align: center;
+        }
+
+        .how-item {
+            display: flex;
+            gap: 14px;
+            margin-top: 23px;
+        }
+
+        .how-icon {
+            min-width: 43px;
+            height: 43px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #153344;
+            border-radius: 10px;
+            font-size: 21px;
+        }
+
+        .how-item h3 {
+            font-size: 15px;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+
+        .how-item p {
+            font-size: 12px;
+            color: #9eafc4;
+        }
+
+        .results-card {
+            margin-bottom: 35px;
+            display: none;
+        }
+
+        .results-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .complete-status {
+            color: #36d9a5;
+            background: #10362f;
+            border: 1px solid #1e6654;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .result-row {
+            padding: 17px 0;
+            border-bottom: 1px solid #26384b;
+        }
+
+        .result-label {
+            color: #9eafc4;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .result-value {
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffffff;
+            overflow-wrap: anywhere;
+        }
+
+        .prediction {
+            color: #36d9a5;
+            font-size: 23px;
+        }
+
+        .prediction.phishing {
+            color: #ff6878;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 9px;
+            background: #26384b;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #078f9c, #39d9b1);
+            border-radius: 10px;
+            transition: width 0.7s ease;
+        }
+
+        .risk {
+            display: inline-block;
+            padding: 5px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .low-risk {
+            background: #103c32;
+            color: #47e0b0;
+        }
+
+        .high-risk {
+            background: #4b2029;
+            color: #ff7885;
+        }
+
+        .warning-list {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .warning-list li {
+            color: #c3cfdd;
+            font-size: 14px;
+            padding: 5px 0;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            background: #17283a;
+            border-left: 3px solid #e5a83d;
+            padding: 14px;
+            color: #aebdd0;
+            font-size: 12px;
+            border-radius: 5px;
+        }
+
+        .error-message {
+            display: none;
+            color: #ff8791;
+            background: #3b1c27;
+            border: 1px solid #733342;
+            padding: 13px;
+            margin-top: 15px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            border-top: 1px solid #1d3045;
+            padding: 25px 10px;
+            color: #8294a9;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 760px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding-top: 45px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .header-content {
+                gap: 10px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container header-content">
+        <div class="logo">
+            <span class="logo-icon">🛡️</span>
+            <span>PhishSentry AI</span>
+        </div>
+
+        <div class="status">🔐 AI Scanner</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="hero-tag">🔐 AI-POWERED CYBERSECURITY</div>
+
+        <h1>Stay Safe from <span>Phishing Attacks</span></h1>
+
+        <p>
+            Protect yourself from suspicious websites. Scan website URLs
+            using our deep learning-based phishing detection system
+            and understand potential risks.
+        </p>
+    </section>
+
+    <section class="main-grid">
+
+        <div class="card">
+            <h2>🔎 Website Security Scanner</h2>
+
+            <p class="card-description">
+                Enter a website URL below to analyze its characteristics
+                and identify potential phishing threats.
+            </p>
+
+            <form id="scanForm">
+
+                <label for="urlInput">Website URL</label>
+
+                <input
+                    type="text"
+                    id="urlInput"
+                    class="url-input"
+                    placeholder="https://example.com"
+                    required
+                >
+
+                <button type="submit" class="scan-button" id="scanButton">
+                    🔍 Analyze Website URL
+                </button>
+
+            </form>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <p class="model-note">
+                Your URL will be analyzed by the trained Optimized CNN-BiLSTM model.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>How It Works</h2>
+
+            <div class="how-item">
+                <div class="how-icon">🌐</div>
+                <div>
+                    <h3>Enter Website URL</h3>
+                    <p>Provide the website link you want to analyze.</p>
+                </div>
+            </div>
+
+            <div class="how-item">
+                <div class="how-icon">🧠</div>
+                <div>
+                    <h3>AI-Based Analysis</h3>
+                    <p>The trained CNN-BiLSTM model analyzes extracted URL features.</p>
+                </div>
+            </div>
+
+            <div class="how-item">
+                <div class="how-icon">📊</div>
+                <div>
+                    <h3>View Prediction</h3>
+                    <p>Receive a phishing or legitimate prediction with model confidence.</p>
+                </div>
+            </div>
+
+            <div class="how-item">
+                <div class="how-icon">⚠️</div>
+                <div>
+                    <h3>Understand URL Patterns</h3>
+                    <p>View suspicious URL characteristics identified by basic pattern checks.</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="card results-card" id="resultsCard">
+
+        <div class="results-heading">
+            <h2>🛡 Scan Results</h2>
+            <span class="complete-status">ANALYSIS COMPLETE</span>
+        </div>
+
+        <div class="result-row">
+            <div class="result-label">Submitted Website</div>
+            <div class="result-value" id="submittedUrl"></div>
+        </div>
+
+        <div class="result-row">
+            <div class="result-label">AI Prediction</div>
+            <div class="result-value prediction" id="prediction"></div>
+        </div>
+
+        <div class="result-row">
+            <div class="result-label">Model Confidence</div>
+            <div class="result-value" id="confidence">--</div>
+
+            <div class="confidence-bar">
+                <div class="confidence-fill" id="confidenceFill"></div>
+            </div>
+        </div>
+
+        <div class="result-row">
+            <div class="result-label">URL Pattern Risk Indicator</div>
+            <span class="risk low-risk" id="riskIndicator">Low Risk</span>
+        </div>
+
+        <div class="result-row">
+            <div class="result-label">Suspicious URL Characteristics</div>
+            <ul class="warning-list" id="warningList"></ul>
+        </div>
+
+        <div class="disclaimer">
+            <strong>Note:</strong> The URL pattern risk indicator is based
+            on simple rule-based checks. Model confidence is not a guarantee
+            of website safety. Always verify unfamiliar websites before
+            sharing personal information.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    🔒 PhishSentry AI — Intelligent URL Analysis and Phishing Detection
+    <br><br>
+    © 2026 PhishSentry AI | Deep Learning-Based Phishing URL Detection
+</footer>
+
+<script>
+    const scanForm = document.getElementById("scanForm");
+    const urlInput = document.getElementById("urlInput");
+    const scanButton = document.getElementById("scanButton");
+    const resultsCard = document.getElementById("resultsCard");
+    const errorMessage = document.getElementById("errorMessage");
+
+    scanForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        let url = urlInput.value.trim();
+
+        if (!url) {
+            showError("Please enter a website URL.");
+            return;
+        }
+
+        if (!/^https?:\/\//i.test(url)) {
+            url = "https://" + url;
+        }
+
+        try {
+            new URL(url);
+        } catch {
+            showError("Please enter a valid website URL.");
+            return;
+        }
+
+        scanButton.disabled = true;
+        scanButton.textContent = "⏳ Analyzing URL...";
+        errorMessage.style.display = "none";
+        resultsCard.style.display = "none";
+
+        try {
+            const response = await fetch("/scan", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ url: url })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to analyze this URL.");
+            }
+
+            displayResults(url, data);
+
+        } catch (error) {
+            showError(error.message || "Something went wrong. Please try again.");
+        } finally {
+            scanButton.disabled = false;
+            scanButton.textContent = "🔍 Analyze Website URL";
+        }
+    });
+
+    function displayResults(url, data) {
+
+        const prediction = data.prediction;
+        const confidence = Number(data.confidence);
+
+        document.getElementById("submittedUrl").textContent = url;
+
+        const predictionElement = document.getElementById("prediction");
+        predictionElement.textContent = prediction;
+        predictionElement.className = "result-value prediction";
+
+        if (prediction.toLowerCase() === "phishing") {
+            predictionElement.classList.add("phishing");
+        }
+
+        document.getElementById("confidence").textContent =
+            confidence.toFixed(2) + "%";
+
+        document.getElementById("confidenceFill").style.width =
+            Math.max(0, Math.min(100, confidence)) + "%";
+
+        const warnings = getUrlWarnings(url);
+        const warningList = document.getElementById("warningList");
+        const riskIndicator = document.getElementById("riskIndicator");
+
+        warningList.innerHTML = "";
+
+        if (warnings.length === 0) {
+            const item = document.createElement("li");
+            item.textContent = "✓ No suspicious patterns were detected by these basic rules.";
+            warningList.appendChild(item);
+        } else {
+            warnings.forEach(function(warning) {
+                const item = document.createElement("li");
+                item.textContent = "⚠ " + warning;
+                warningList.appendChild(item);
+            });
+        }
+
+        const isPhishing = prediction.toLowerCase() === "phishing";
+
+        if (isPhishing || warnings.length > 0) {
+            riskIndicator.textContent = "High Risk";
+            riskIndicator.className = "risk high-risk";
+        } else {
+            riskIndicator.textContent = "Low Risk";
+            riskIndicator.className = "risk low-risk";
+        }
+
+        resultsCard.style.display = "block";
+        resultsCard.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    function getUrlWarnings(url) {
+
+        const warnings = [];
+
+        let parsedUrl;
+
+        try {
+            parsedUrl = new URL(url);
+        } catch {
+            return ["Unable to inspect URL structure."];
+        }
+
+        const hostname = parsedUrl.hostname;
+
+        if (url.includes("@")) {
+            warnings.push("URL contains an @ symbol.");
+        }
+
+        if (hostname.split(".").length > 4) {
+            warnings.push("URL contains multiple subdomains.");
+        }
+
+        if (hostname.includes("-")) {
+            warnings.push("Domain contains hyphens.");
+        }
+
+        if (/\d{5,}/.test(hostname)) {
+            warnings.push("Domain contains a long sequence of digits.");
+        }
+
+        if (url.length > 100) {
+            warnings.push("URL is unusually long.");
+        }
+
+        if (parsedUrl.protocol !== "https:") {
+            warnings.push("Website does not use HTTPS.");
+        }
+
+        return warnings;
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
